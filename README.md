@@ -168,8 +168,8 @@ hours.
 **Latest releases** (refreshed daily)
 
 <!-- RELEASES:START -->
-- [asus-nuc16pro-cachyos-server-edge-kernel](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel): [Firmware • ASUS NUC 16 Pro • 2026-12-12](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel/releases/tag/fw-20261212.14), 2026-12-12
-- [gl-inet-mt6000-auto-snapshot](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot): [GL-MT6000 Snapshot 4.11.0 (2026-12-10 16:32:44 UTC)](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot/releases/tag/v4.11.0-snapshot-1796920364), 2026-12-10
+- [asus-nuc16pro-cachyos-server-edge-kernel](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel): [Firmware • ASUS NUC 16 Pro • 2026-12-14](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel/releases/tag/fw-20261214.16), 2026-12-14
+- [gl-inet-mt6000-auto-snapshot](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot): [GL-MT6000 Snapshot 4.11.0 (2026-12-13 16:32:53 UTC)](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot/releases/tag/v4.11.0-snapshot-1797179573), 2026-12-13
 - [mvolt-scoop](https://github.com/AmirulAndalib/mvolt-scoop): [mVolt+ v0.50.13 (mirror)](https://github.com/AmirulAndalib/mvolt-scoop/releases/tag/v0.50.13), 2026-11-08
 - [Scene7_ExtremeGT](https://github.com/AmirulAndalib/Scene7_ExtremeGT): [Release 20250621-015944](https://github.com/AmirulAndalib/Scene7_ExtremeGT/releases/tag/release-20250621-015944), 2025-06-20
 - [xiaomi-router-4a-gigabit](https://github.com/AmirulAndalib/xiaomi-router-4a-gigabit): [2025.04.15 xiaomi-router-4a-gigabit](https://github.com/AmirulAndalib/xiaomi-router-4a-gigabit/releases/tag/2025.04.15), 2025-04-14
@@ -192,12 +192,12 @@ Merged pull requests to projects I don't own.
 **Recently merged upstream** (refreshed daily)
 
 <!-- MERGED:START -->
-- microsoft/winget-pkgs: [xHybred.NVPIRevamped version 7.3.2.0](https://github.com/microsoft/winget-pkgs/pull/458286), `+71 -0`, 2026-10-22
-- microsoft/winget-pkgs: [xHybred.NVPIRevamped version 7.3.1.0](https://github.com/microsoft/winget-pkgs/pull/453538), `+71 -0`, 2026-10-16
-- microsoft/winget-pkgs: [xHybred.NVPIRevamped version 7.3.0.0](https://github.com/microsoft/winget-pkgs/pull/453255), `+71 -0`, 2026-10-15
-- microsoft/winget-pkgs: [Orbmu2k.nvidiaProfileInspector version 3.0.2.3](https://github.com/microsoft/winget-pkgs/pull/452113), `+71 -0`, 2026-10-13
-- microsoft/winget-pkgs: [xHybred.NVPIRevamped version 7.2.1.0](https://github.com/microsoft/winget-pkgs/pull/424400), `+71 -0`, 2026-09-16
-- microsoft/winget-pkgs: [Orbmu2k.nvidiaProfileInspector version 3.0.2.2](https://github.com/microsoft/winget-pkgs/pull/403522), `+71 -0`, 2026-07-17
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.5](https://github.com/microsoft/winget-pkgs/pull/458430), `+67 -0`, 2026-12-13
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.6](https://github.com/microsoft/winget-pkgs/pull/458431), `+67 -0`, 2026-12-13
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.7](https://github.com/microsoft/winget-pkgs/pull/460251), `+67 -0`, 2026-12-13
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.8](https://github.com/microsoft/winget-pkgs/pull/463583), `+67 -0`, 2026-12-13
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.9](https://github.com/microsoft/winget-pkgs/pull/464224), `+67 -0`, 2026-12-13
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.10](https://github.com/microsoft/winget-pkgs/pull/467095), `+67 -0`, 2026-12-13
 <!-- MERGED:END -->
 
 ## Earlier projects
