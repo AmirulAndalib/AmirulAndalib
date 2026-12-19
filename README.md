@@ -168,9 +168,9 @@ hours.
 **Latest releases** (refreshed daily)
 
 <!-- RELEASES:START -->
-- [asus-nuc16pro-cachyos-server-edge-kernel](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel): [Firmware • ASUS NUC 16 Pro • 2026-12-18](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel/releases/tag/fw-20261218.21), 2026-12-18
+- [asus-nuc16pro-cachyos-server-edge-kernel](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel): [scx schedulers main-4c41df5584d4 - ASUS NUC 16 Pro - 2026-12-19](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel/releases/tag/scx-main-4c41df5584d4-20261219.206), 2026-12-19
+- [gl-inet-mt6000-auto-snapshot](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot): [GL-MT6000 Release 4.11.5](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot/releases/tag/v4.11.5), 2026-12-19
 - [mvolt-scoop](https://github.com/AmirulAndalib/mvolt-scoop): [mVolt+ v0.51.1 (mirror)](https://github.com/AmirulAndalib/mvolt-scoop/releases/tag/v0.51.1), 2026-12-18
-- [gl-inet-mt6000-auto-snapshot](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot): [GL-MT6000 Snapshot 4.11.0 (2026-12-17 16:35:17 UTC)](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot/releases/tag/v4.11.0-snapshot-1797525317), 2026-12-18
 - [Scene7_ExtremeGT](https://github.com/AmirulAndalib/Scene7_ExtremeGT): [Release 20250621-015944](https://github.com/AmirulAndalib/Scene7_ExtremeGT/releases/tag/release-20250621-015944), 2025-06-20
 - [xiaomi-router-4a-gigabit](https://github.com/AmirulAndalib/xiaomi-router-4a-gigabit): [2025.04.15 xiaomi-router-4a-gigabit](https://github.com/AmirulAndalib/xiaomi-router-4a-gigabit/releases/tag/2025.04.15), 2025-04-14
 - [S21U-P3S-Exynos-Extras-OneUi](https://github.com/AmirulAndalib/S21U-P3S-Exynos-Extras-OneUi): [Magisk Module for modded CSC and Build.prop release: v24.01.2024.00.35](https://github.com/AmirulAndalib/S21U-P3S-Exynos-Extras-OneUi/releases/tag/v24.01.2024.00.35), 2024-01-23
@@ -192,12 +192,12 @@ Merged pull requests to projects I don't own.
 **Recently merged upstream** (refreshed daily)
 
 <!-- MERGED:START -->
+- microsoft/winget-pkgs: [b00nz.mVolt version 0.51.1](https://github.com/microsoft/winget-pkgs/pull/510715), `+67 -0`, 2026-12-18
 - microsoft/winget-pkgs: [b00nz.mVolt version 0.50.5](https://github.com/microsoft/winget-pkgs/pull/458430), `+67 -0`, 2026-12-13
 - microsoft/winget-pkgs: [b00nz.mVolt version 0.50.6](https://github.com/microsoft/winget-pkgs/pull/458431), `+67 -0`, 2026-12-13
 - microsoft/winget-pkgs: [b00nz.mVolt version 0.50.7](https://github.com/microsoft/winget-pkgs/pull/460251), `+67 -0`, 2026-12-13
 - microsoft/winget-pkgs: [b00nz.mVolt version 0.50.8](https://github.com/microsoft/winget-pkgs/pull/463583), `+67 -0`, 2026-12-13
 - microsoft/winget-pkgs: [b00nz.mVolt version 0.50.9](https://github.com/microsoft/winget-pkgs/pull/464224), `+67 -0`, 2026-12-13
-- microsoft/winget-pkgs: [b00nz.mVolt version 0.50.10](https://github.com/microsoft/winget-pkgs/pull/467095), `+67 -0`, 2026-12-13
 <!-- MERGED:END -->
 
 ## Earlier projects
