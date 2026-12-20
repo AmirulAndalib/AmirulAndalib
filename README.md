@@ -168,7 +168,7 @@ hours.
 **Latest releases** (refreshed daily)
 
 <!-- RELEASES:START -->
-- [asus-nuc16pro-cachyos-server-edge-kernel](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel): [scx schedulers main-4c41df5584d4 - ASUS NUC 16 Pro - 2026-12-19](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel/releases/tag/scx-main-4c41df5584d4-20261219.206), 2026-12-19
+- [asus-nuc16pro-cachyos-server-edge-kernel](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel): [Linux 7.3.10 • CachyOS ServerMax • ASUS NUC 16 Pro • 2026-12-20](https://github.com/AmirulAndalib/asus-nuc16pro-cachyos-server-edge-kernel/releases/tag/v7.3.10-cachyos-servermax-nuc16pro-pantherlake-20261220.278), 2026-12-20
 - [gl-inet-mt6000-auto-snapshot](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot): [GL-MT6000 Release 4.11.5](https://github.com/AmirulAndalib/gl-inet-mt6000-auto-snapshot/releases/tag/v4.11.5), 2026-12-19
 - [mvolt-scoop](https://github.com/AmirulAndalib/mvolt-scoop): [mVolt+ v0.51.1 (mirror)](https://github.com/AmirulAndalib/mvolt-scoop/releases/tag/v0.51.1), 2026-12-18
 - [Scene7_ExtremeGT](https://github.com/AmirulAndalib/Scene7_ExtremeGT): [Release 20250621-015944](https://github.com/AmirulAndalib/Scene7_ExtremeGT/releases/tag/release-20250621-015944), 2025-06-20
