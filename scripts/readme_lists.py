@@ -12,18 +12,24 @@ import os
 import re
 import sys
 import urllib.request
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 LIMIT = 6
+RELEASE_MAX_AGE = timedelta(days=365)
+# The kernel repository also releases schedulers and firmware; list its kernels.
+RELEASE_NAMES = {"asus-nuc16pro-cachyos-server-edge-kernel": re.compile(r"^Linux ")}
+# "b00nz.mVolt version 0.51.1" and "New version: Some.Package version 1.0"
+PACKAGE = re.compile(r"^(?:New (?:version|package): )?(\S+) version (\S+)$")
 
 RELEASES = """
 query($login: String!) {
   user(login: $login) {
     repositories(first: 50, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC,
                  orderBy: {field: PUSHED_AT, direction: DESC}) {
-      nodes { name url releases(first: 1, orderBy: {field: CREATED_AT, direction: DESC}) {
-        nodes { name tagName url publishedAt isPrerelease } } }
+      nodes { name url releases(first: 15, orderBy: {field: CREATED_AT, direction: DESC}) {
+        nodes { name tagName url publishedAt isPrerelease isDraft } } }
     }
   }
 }
@@ -31,7 +37,7 @@ query($login: String!) {
 
 MERGED = """
 query($q: String!) {
-  search(query: $q, type: ISSUE, first: 30) {
+  search(query: $q, type: ISSUE, first: 100) {
     nodes { ... on PullRequest { title url mergedAt additions deletions repository { nameWithOwner } } }
   }
 }
@@ -56,7 +62,7 @@ def graphql(query: str, variables: dict, token: str) -> dict:
 
 def clean(value: str) -> str:
     """Keep titles from breaking the Markdown list."""
-    return re.sub(r"[\[\]\|<>`*_]", "", value).strip()
+    return re.sub(r"[\[\]\|<>`*]", "", value).strip()
 
 
 def releases(login: str, token: str) -> list[str]:
@@ -64,8 +70,16 @@ def releases(login: str, token: str) -> list[str]:
     for repo in graphql(RELEASES, {"login": login}, token)["user"]["repositories"][
         "nodes"
     ]:
+        wanted = RELEASE_NAMES.get(repo["name"], re.compile(""))
         for rel in repo["releases"]["nodes"]:
-            rows.append((rel["publishedAt"], repo, rel))
+            if rel["isDraft"] or not wanted.search(rel["name"] or ""):
+                continue
+            if (
+                datetime.now(UTC) - datetime.fromisoformat(rel["publishedAt"])
+                < RELEASE_MAX_AGE
+            ):
+                rows.append((rel["publishedAt"], repo, rel))
+            break
     rows.sort(key=lambda item: item[0], reverse=True)
     lines = []
     for published, repo, rel in rows[:LIMIT]:
@@ -78,14 +92,28 @@ def releases(login: str, token: str) -> list[str]:
 
 
 def merged(login: str, token: str) -> list[str]:
-    query = f"author:{login} is:pr is:merged -user:{login} sort:updated-desc"
+    """Newest merged pull requests, with version bumps of one package on a single line."""
+    query = f"author:{login} is:pr is:merged is:public -user:{login} sort:updated-desc"
     nodes = graphql(MERGED, {"q": query}, token)["search"]["nodes"]
     nodes = sorted((n for n in nodes if n), key=lambda n: n["mergedAt"], reverse=True)
-    return [
-        f"- {n['repository']['nameWithOwner']}: [{clean(n['title'])}]({n['url']}), "
-        f"`+{n['additions']} -{n['deletions']}`, {n['mergedAt'][:10]}"
-        for n in nodes[:LIMIT]
-    ]
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for node in nodes:
+        package = PACKAGE.match(node["title"])
+        name = package[1] if package else node["url"]
+        groups.setdefault((node["repository"]["nameWithOwner"], name), []).append(node)
+    lines = []
+    for (repo, _), group in list(groups.items())[:LIMIT]:
+        newest = group[0]
+        package = PACKAGE.match(newest["title"])
+        title = f"{package[1]} {package[2]}" if package else newest["title"]
+        # GitHub reports +0 -0 for some old merges.
+        changed = newest["additions"] or newest["deletions"]
+        size = f"`+{newest['additions']} -{newest['deletions']}`, " if changed else ""
+        earlier = f" ({len(group)} versions merged)" if len(group) > 1 else ""
+        lines.append(
+            f"- {repo}: [{clean(title)}]({newest['url']}){earlier}, {size}{newest['mergedAt'][:10]}"
+        )
+    return lines
 
 
 def replace(text: str, name: str, lines: list[str]) -> str:

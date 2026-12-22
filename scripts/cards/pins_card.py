@@ -23,16 +23,20 @@ PINNED = (
     "GdriveTools",
     "MLTB-ALPINE-DOCKER",
 )
+# Shown when a repository has no description on GitHub.
+NO_DESCRIPTION = {
+    "asus-nuc16pro-cachyos-server-edge-kernel": "CachyOS server kernel and sched_ext builds for my NUC 16 Pro",
+    "nvpi-r-auto": "WinGet and Scoop packages for NVIDIA Profile Inspector",
+}
 QUERY = """
 query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     name description stargazerCount forkCount pushedAt isArchived
     primaryLanguage { name }
-    latestRelease { tagName }
   }
 }
 """
-HEIGHT = 120
+W, HEIGHT = 420, 120
 
 
 def fetch(owner: str, token: str) -> list[dict]:
@@ -58,11 +62,12 @@ def render(repo: dict, now: datetime, palette: Palette) -> str:
     )
     lines = [
         text(24, 34, title, size=14, weight=600, fill=palette.accent),
-        text(471, 34, status, size=11, fill=palette.muted, anchor="end"),
         text(
             24,
             60,
-            truncate(repo.get("description") or "", 70),
+            truncate(
+                repo.get("description") or NO_DESCRIPTION.get(repo["name"], ""), 62
+            ),
             size=12,
             fill=palette.muted,
         ),
@@ -76,22 +81,20 @@ def render(repo: dict, now: datetime, palette: Palette) -> str:
         lines.append(text(x + 15, 95, language, size=12, fill=palette.muted))
         x += 15 + len(language) * 7 + 18
     for label, value in (
-        ("stars", repo["stargazerCount"]),
-        ("forks", repo["forkCount"]),
+        ("star", repo["stargazerCount"]),
+        ("fork", repo["forkCount"]),
     ):
-        lines.append(text(x, 95, f"{value:,} {label}", size=12, fill=palette.muted))
-        x += len(f"{value:,} {label}") * 7 + 18
-    if repo.get("latestRelease"):
-        lines.append(
-            text(
-                x,
-                95,
-                truncate(repo["latestRelease"]["tagName"], 28),
-                size=12,
-                fill=palette.muted,
-            )
-        )
-    return card(HEIGHT, f"{repo['name']} repository", row("".join(lines), 0), palette)
+        count = f"{value:,} {label}{'' if value == 1 else 's'}"
+        lines.append(text(x, 95, count, size=12, fill=palette.muted))
+        x += len(count) * 7 + 18
+    lines.append(text(W - 24, 95, status, size=12, fill=palette.muted, anchor="end"))
+    return card(
+        HEIGHT,
+        f"{repo['name']} repository",
+        row("".join(lines), 0),
+        palette,
+        width=W,
+    )
 
 
 def main() -> int:

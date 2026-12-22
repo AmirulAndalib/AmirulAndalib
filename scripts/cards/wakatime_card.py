@@ -1,7 +1,7 @@
 """Render the coding-time card from the WakaTime API.
 
 Reads a personal OAuth token from WAKATIME_TOKEN, or falls back to the public stats of
-WAKATIME_USER, and writes wakatime-light.svg and wakatime-dark.svg.
+WAKATIME_USER, and writes wakatime-light.svg, wakatime-dark.svg and wakatime-narrow.svg.
 Editors are listed as WakaTime reports them, so time sent by the Claude Code plugin shows
 up next to the regular editors.
 """
@@ -15,7 +15,6 @@ from pathlib import Path
 
 from common import (
     PAD,
-    WIDTH,
     CardError,
     Palette,
     bar,
@@ -33,11 +32,13 @@ API = "https://wakatime.com/api/v1/users/current"
 # Free WakaTime accounts may not expose 30 days of history; fall back instead of failing.
 RANGES = (("last_30_days", "Last 30 days"), ("last_7_days", "Last 7 days"))
 ROW = 24
-LANGUAGE_ROWS = 6
-EDITOR_ROWS = 4
+LANGUAGE_ROWS = 7
+SIDE_ROWS = 3
+WIDE, NARROW = 1012, 400
+LABEL = "WakaTime coding time"
 
 
-def fetch(token: str, username: str) -> tuple[dict, str, dict]:
+def fetch(token: str, username: str) -> tuple[dict, str]:
     # WakaTime no longer accepts plugin API keys for reads. Use a personal OAuth token
     # (https://wakatime.com/oauth) when given; otherwise read the user's public stats.
     if token:
@@ -56,10 +57,7 @@ def fetch(token: str, username: str) -> tuple[dict, str, dict]:
                 print(f"note: {slug} refused ({exc}), trying another range")
                 continue
             raise
-        if slug == "all_time":
-            return stats, label, {"total_seconds": stats.get("total_seconds", 0)}
-        all_time = get_json(f"{base}/all_time_since_today", headers)["data"]
-        return stats, label, all_time
+        return stats, label
     raise CardError(
         "WakaTime refused every range; use an OAuth token or make stats public"
     )
@@ -76,70 +74,122 @@ def _stats_when_ready(url: str, headers: dict[str, str]) -> dict:
 
 
 def _section(
-    title: str, rows: list[dict], total: float, top: float, palette: Palette
-) -> tuple[str, float]:
-    parts = [text(PAD, top, title, size=12, weight=600, fill=palette.muted)]
-    y = top + 24
+    title: str,
+    rows: list[dict],
+    total: float,
+    x: float,
+    top: float,
+    width: float,
+    palette: Palette,
+) -> str:
+    parts = [text(x, top, title, size=12, weight=600, fill=palette.muted)]
     for index, item in enumerate(rows):
-        delay = 0.15 + index * 0.08
-        content = (
-            text(PAD, y, truncate(item["name"], 18), fill=palette.fg)
-            + bar(170, y - 9, 205, item["total_seconds"] / total, palette, delay)
-            + text(
-                WIDTH - PAD,
-                y,
-                fmt_duration(item["total_seconds"]),
-                size=12,
-                fill=palette.muted,
-                anchor="end",
+        y = top + 24 + index * ROW
+        parts.append(
+            row(
+                text(x, y, truncate(item["name"], 18), fill=palette.fg)
+                + bar(
+                    x + 112,
+                    y - 9,
+                    width - 112 - 78,
+                    item["total_seconds"] / total,
+                    palette,
+                    0.15 + index * 0.08,
+                )
+                + text(
+                    x + width,
+                    y,
+                    fmt_duration(item["total_seconds"]),
+                    size=12,
+                    fill=palette.muted,
+                    anchor="end",
+                ),
+                index,
             )
         )
-        parts.append(row(content, index))
-        y += ROW
-    return "".join(parts), y
+    return "".join(parts)
 
 
-def render(stats: dict, range_label: str, all_time: dict, palette: Palette) -> str:
-    total = stats.get("total_seconds", 0) or 0
-    daily = stats.get("daily_average", 0) or 0
+def _known(rows: list[dict], limit: int) -> list[dict]:
+    """Named rows only: "Other" and "Unknown Editor" say nothing."""
+    return [
+        item
+        for item in rows
+        if item.get("total_seconds")
+        and item["name"] != "Other"
+        and not item["name"].startswith("Unknown")
+    ][:limit]
+
+
+def summarise(stats: dict, range_label: str) -> dict:
+    # total_seconds leaves out time in files WakaTime files under "Other", although the
+    # editor totals include it. The other field is the time actually spent.
+    total = stats.get("total_seconds_including_other_language") or stats.get(
+        "total_seconds", 0
+    )
+    daily = stats.get("daily_average_including_other_language") or stats.get(
+        "daily_average", 0
+    )
+    span = stats.get("human_readable_range") or range_label.lower()
+    return {
+        "span": span,
+        "total": total or 0,
+        "columns": (
+            (fmt_duration(total or 0), "tracked in total"),
+            (fmt_duration(daily or 0), "per active day"),
+            (f"{stats.get('days_minus_holidays') or 0:,}", "active days"),
+        ),
+        "languages": _known(stats.get("languages", []), LANGUAGE_ROWS),
+        "editors": _known(stats.get("editors", []), SIDE_ROWS),
+        "systems": _known(stats.get("operating_systems", []), SIDE_ROWS),
+    }
+
+
+def _head(s: dict, width: int, step: float, palette: Palette) -> list[str]:
     body = [
         text(PAD, 34, "Coding time", size=15, weight=600, fill=palette.fg),
-        text(WIDTH - PAD, 34, range_label, size=12, fill=palette.muted, anchor="end"),
+        text(width - PAD, 34, s["span"], size=12, fill=palette.muted, anchor="end"),
+        divider(106, palette, width),
     ]
-    columns = (
-        (fmt_duration(total), "Total"),
-        (fmt_duration(daily), "Daily average"),
-        (fmt_duration(all_time.get("total_seconds", 0) or 0), "Since tracking began"),
-    )
-    for index, (value, label) in enumerate(columns):
-        x = PAD + index * 152
+    for index, (value, label) in enumerate(s["columns"]):
+        x = PAD + index * step
         body.append(text(x, 70, value, size=18, weight=600, fill=palette.fg))
         body.append(text(x, 88, label, size=12, fill=palette.muted))
-    body.append(divider(106, palette))
+    return body
 
-    languages = [row for row in stats.get("languages", []) if row.get("total_seconds")][
-        :LANGUAGE_ROWS
-    ]
-    editors = [row for row in stats.get("editors", []) if row.get("total_seconds")][
-        :EDITOR_ROWS
-    ]
-    if not total or not languages:
+
+def render(s: dict, palette: Palette) -> str:
+    body = _head(s, WIDE, 200, palette)
+    column = (WIDE - 2 * PAD - 60) / 2
+    right = PAD + column + 60
+    total = s["total"]
+    body.append(_section("Languages", s["languages"], total, PAD, 134, column, palette))
+    body.append(_section("Editors", s["editors"], total, right, 134, column, palette))
+    systems_top = 134 + (len(s["editors"]) + 1) * ROW + 12
+    body.append(
+        _section("Systems", s["systems"], total, right, systems_top, column, palette)
+    )
+    rows = max(len(s["languages"]), len(s["editors"]) + len(s["systems"]) + 2)
+    return card(150 + rows * ROW, LABEL, "".join(body), palette, width=WIDE)
+
+
+def render_narrow(s: dict, palette: Palette) -> str:
+    body = _head(s, NARROW, 128, palette)
+    top = 134
+    for name in ("languages", "editors", "systems"):
         body.append(
-            text(
+            _section(
+                name.capitalize(),
+                s[name],
+                s["total"],
                 PAD,
-                136,
-                "No coding activity recorded in this range.",
-                fill=palette.muted,
+                top,
+                NARROW - 2 * PAD,
+                palette,
             )
         )
-        return card(160, "WakaTime coding time", "".join(body), palette)
-
-    section, y = _section("Languages", languages, total, 134, palette)
-    body.append(section)
-    if editors:
-        section, y = _section("Editors", editors, total, y + 6, palette)
-        body.append(section)
-    return card(y + 6, "WakaTime coding time", "".join(body), palette)
+        top += (len(s[name]) + 1) * ROW + 12
+    return card(top - 18, LABEL, "".join(body), palette, width=NARROW)
 
 
 def main() -> int:
@@ -147,12 +197,19 @@ def main() -> int:
     username = os.environ.get("WAKATIME_USER", "").strip()
     out_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
     try:
-        stats, label, all_time = fetch(token, username)
+        stats, label = fetch(token, username)
     except CardError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    s = summarise(stats, label)
+    if not s["total"] or not s["languages"]:
+        print("error: WakaTime reported no coding time", file=sys.stderr)
+        return 1
     write_cards(
-        "wakatime", lambda palette: render(stats, label, all_time, palette), out_dir
+        "wakatime",
+        lambda palette: render(s, palette),
+        out_dir,
+        narrow=lambda palette: render_narrow(s, palette),
     )
     return 0
 

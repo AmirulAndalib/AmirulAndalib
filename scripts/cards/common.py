@@ -76,6 +76,20 @@ def _auto_css() -> str:
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 WIDTH = 495
 PAD = 24
+MONTHS = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+]
 USER_AGENT = (
     "AmirulAndalib-profile-cards/1.0 (+https://github.com/AmirulAndalib/AmirulAndalib)"
 )
@@ -203,23 +217,36 @@ ANIMATION_CSS = (
     ".row{animation:fade .45s ease-out backwards}"
     ".grow{transform-box:fill-box;transform-origin:left center;"
     "animation:grow .9s cubic-bezier(.2,.7,.2,1) backwards}"
+    ".rise{transform-box:fill-box;transform-origin:center bottom;"
+    "animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards}"
+    ".draw{stroke-dasharray:1;animation:draw 1.8s ease-out backwards}"
+    ".fade{animation:fade 1s ease-out 1.1s backwards}"
     "@keyframes fade{from{opacity:0}}@keyframes grow{from{transform:scaleX(0)}}"
-    "@media (prefers-reduced-motion:reduce){.row,.grow{animation:none}}"
+    "@keyframes rise{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:1}}"
+    "@media (prefers-reduced-motion:reduce)"
+    "{.row,.grow,.rise,.draw,.fade{animation:none}}"
     "</style>"
 )
 
 
-def divider(y: float, palette: Palette) -> str:
-    return f'<line x1="{PAD}" y1="{y:g}" x2="{WIDTH - PAD}" y2="{y:g}" stroke="{palette.border}" stroke-width="1"/>'
+def divider(y: float, palette: Palette, width: int = WIDTH) -> str:
+    return f'<line x1="{PAD}" y1="{y:g}" x2="{width - PAD}" y2="{y:g}" stroke="{palette.border}" stroke-width="1"/>'
 
 
-def card(height: float, label: str, body: str, palette: Palette, defs: str = "") -> str:
+def card(
+    height: float,
+    label: str,
+    body: str,
+    palette: Palette,
+    defs: str = "",
+    width: int = WIDTH,
+) -> str:
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height:g}" '
-        f'viewBox="0 0 {WIDTH} {height:g}" role="img" aria-label="{escape(label)}">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height:g}" '
+        f'viewBox="0 0 {width} {height:g}" role="img" aria-label="{escape(label)}">'
         f"<title>{escape(label)}</title>{ANIMATION_CSS}"
         f"{f'<defs>{defs}</defs>' if defs else ''}"
-        f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1:g}" rx="6" '
+        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1:g}" rx="6" '
         f'fill="{palette.bg}" stroke="{palette.border}"/>'
         f'<g font-family="{FONT}">{body}</g></svg>\n'
     )
