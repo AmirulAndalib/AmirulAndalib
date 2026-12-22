@@ -12,12 +12,10 @@ import os
 import re
 import sys
 import urllib.request
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 LIMIT = 6
-RELEASE_MAX_AGE = timedelta(days=365)
 # The kernel repository also releases schedulers and firmware; list its kernels.
 RELEASE_NAMES = {"asus-nuc16pro-cachyos-server-edge-kernel": re.compile(r"^Linux ")}
 # "b00nz.mVolt version 0.51.1" and "New version: Some.Package version 1.0"
@@ -74,16 +72,13 @@ def releases(login: str, token: str) -> list[str]:
         for rel in repo["releases"]["nodes"]:
             if rel["isDraft"] or not wanted.search(rel["name"] or ""):
                 continue
-            if (
-                datetime.now(UTC) - datetime.fromisoformat(rel["publishedAt"])
-                < RELEASE_MAX_AGE
-            ):
-                rows.append((rel["publishedAt"], repo, rel))
+            rows.append((rel["publishedAt"], repo, rel))
             break
     rows.sort(key=lambda item: item[0], reverse=True)
     lines = []
     for published, repo, rel in rows[:LIMIT]:
-        label = clean(rel["name"] or rel["tagName"])
+        # The machine is already in the repository name.
+        label = clean(rel["name"] or rel["tagName"]).replace(" • ASUS NUC 16 Pro", "")
         pre = " (pre-release)" if rel["isPrerelease"] else ""
         lines.append(
             f"- [{repo['name']}]({repo['url']}): [{label}]({rel['url']}){pre}, {published[:10]}"
