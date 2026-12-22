@@ -1,4 +1,4 @@
-"""Fail the publish step when any card is missing, broken, or shows an error message.
+"""Report every card that is missing, broken, or shows an error message.
 
 The old metrics setup passed CI for months while its SVG was full of error boxes. A green
 run has to mean the cards actually render.
@@ -50,6 +50,15 @@ ERROR_TEXT = re.compile(
 )
 
 
+def card_names() -> list[tuple[str, str]]:
+    """Every (stem, file name) the workflow may publish."""
+    return [
+        (stem, f"{stem}-{variant}.svg")
+        for stem in STEMS
+        for variant in ("light", "dark")
+    ]
+
+
 def problems_in(path: Path) -> list[str]:
     if not path.is_file():
         return ["missing"]
@@ -90,25 +99,22 @@ def main() -> int:
     allow_missing = "--allow-missing" in sys.argv
     if "--list" in sys.argv:
         # The exact file names the publish step may copy; anything else stays behind.
-        for stem in STEMS:
-            print(f"{stem}-light.svg\n{stem}-dark.svg")
+        for _, name in card_names():
+            print(name)
         return 0
     out_dir = Path(args[0] if args else "dist")
     failures = checked = 0
-    for stem in STEMS:
-        for variant in ("light", "dark"):
-            path = out_dir / f"{stem}-{variant}.svg"
-            optional = stem in OPTIONAL_STEMS or (
-                allow_missing and stem in SECRET_STEMS
-            )
-            if optional and not path.exists():
-                print(f"{path.name:32} skipped (needs a GitHub secret)")
-                continue
-            issues = problems_in(path)
-            status = "ok" if not issues else "FAIL " + "; ".join(issues)
-            print(f"{path.name:32} {status}")
-            failures += bool(issues)
-            checked += 1
+    for stem, name in card_names():
+        path = out_dir / name
+        optional = stem in OPTIONAL_STEMS or (allow_missing and stem in SECRET_STEMS)
+        if optional and not path.exists():
+            print(f"{name:32} skipped (needs a GitHub secret)")
+            continue
+        issues = problems_in(path)
+        status = "ok" if not issues else "FAIL " + "; ".join(issues)
+        print(f"{name:32} {status}")
+        failures += bool(issues)
+        checked += 1
     if failures:
         print(f"{failures} card(s) failed validation", file=sys.stderr)
         return 1
