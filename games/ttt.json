@@ -1,6 +1,9 @@
 {
-  "board": ".........",
-  "moves": [],
+  "board": "X...O....",
+  "moves": [
+    "@AmirulAndalib X1",
+    "O5"
+  ],
   "visitors": 0,
   "profile": 0,
   "draws": 0,
