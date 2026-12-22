@@ -5,6 +5,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
   <img src="assets/header-light.svg" alt="M Amirul. DevOps, cloud, Linux sysadmin and cybersecurity. Tauranga, New Zealand. Animated drawing of my home lab: internet, Pangolin gateway, Flint 2 router and NUC 16 Pro server." width="100%">
 </picture>
+<br><br>
 
 <p align="center">
   <a href="https://amirulandalib.eu.org"><img src="https://img.shields.io/badge/portfolio-amirulandalib.eu.org-0969da?style=for-the-badge" alt="Portfolio: amirulandalib.eu.org"></a>

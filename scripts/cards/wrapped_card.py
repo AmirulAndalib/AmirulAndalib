@@ -202,15 +202,15 @@ def repo_bars(s: dict, x: float, y: float, width: float, p: Palette) -> str:
     peak = max((n for _, n in s["repos"]), default=1) or 1
     parts = []
     for i, (name, count) in enumerate(s["repos"][:5]):
-        top = y + i * 24
+        top = y + i * 26
         short = name.split("/", 1)[1] if name.startswith("AmirulAndalib/") else name
         parts.append(
             row(
-                text(x, top, truncate(short, 32), size=11, fill=p.fg)
+                text(x, top, truncate(short, 42), size=11, fill=p.fg)
                 + text(
                     x + width, top, f"{count:,}", size=11, fill=p.muted, anchor="end"
                 )
-                + bar(x, top + 4, width, count / peak, p, 0.3 + i * 0.06),
+                + bar(x, top + 5, width, count / peak, p, 0.3 + i * 0.06),
                 i,
             )
         )
@@ -250,7 +250,7 @@ def render(s: dict, p: Palette) -> str:
         heading(474, 176, "By weekday", p),
         weekday_bars(s, 474, 192, 208, p),
         heading(724, 176, "Most commits", p),
-        repo_bars(s, 724, 198, W - PAD - 724, p),
+        repo_bars(s, 724, 196, W - PAD - 724, p),
     ]
     return card(H, title(s), "".join(body), p, width=W)
 
