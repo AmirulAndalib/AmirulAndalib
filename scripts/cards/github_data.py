@@ -15,7 +15,12 @@ query($login: String!, $after: String) {
   user(login: $login) {
     repositories(first: 100, after: $after, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
       pageInfo { hasNextPage endCursor }
-      nodes { name stargazerCount forkCount primaryLanguage { name color } }
+      nodes {
+        name stargazerCount forkCount primaryLanguage { name color }
+        languages(first: 20, orderBy: {field: SIZE, direction: DESC}) {
+          totalSize edges { size node { name color } }
+        }
+      }
     }
   }
 }
@@ -57,6 +62,23 @@ def source_repos(login: str, token: str) -> list[dict]:
         if not page["pageInfo"]["hasNextPage"]:
             return repos
         after = page["pageInfo"]["endCursor"]
+
+
+def language_mix(repos: list[dict]) -> list[tuple[str, str, float]]:
+    """Average share of each language over the repositories that contain code.
+
+    Adding up bytes would only measure the largest vendor source dump, so every repository
+    counts once.
+    """
+    shares: dict[tuple[str, str], float] = {}
+    coded = [repo for repo in repos if repo["languages"]["totalSize"]]
+    for repo in coded:
+        for edge in repo["languages"]["edges"]:
+            key = (edge["node"]["name"], edge["node"]["color"])
+            share = edge["size"] / repo["languages"]["totalSize"]
+            shares[key] = shares.get(key, 0) + share / len(coded)
+    ranked = sorted(shares.items(), key=lambda item: -item[1])
+    return [(name, colour, share) for (name, colour), share in ranked]
 
 
 def newest_release(owner: str, repo: str, pattern: str, token: str) -> re.Match | None:
