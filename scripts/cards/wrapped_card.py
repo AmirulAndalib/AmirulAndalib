@@ -252,10 +252,10 @@ def render(s: dict, palette: Palette) -> str:
     )
     css = ANIMATION_CSS.replace(
         "</style>",
-        ".rise{transform-box:fill-box;transform-origin:bottom center;transform:scaleY(0);"
-        "animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}"
-        "@keyframes rise{to{transform:scaleY(1)}}"
-        "@media (prefers-reduced-motion:reduce){.rise{animation:none;transform:none}}</style>",
+        ".rise{transform-box:fill-box;transform-origin:bottom center;"
+        "animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards}"
+        "@keyframes rise{from{transform:scaleY(0)}}"
+        "@media (prefers-reduced-motion:reduce){.rise{animation:none}}</style>",
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '

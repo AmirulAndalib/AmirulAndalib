@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -26,15 +26,52 @@ class Palette:
     muted: str
     accent: str
     track: str
+    green: str
+    amber: str
 
 
 # GitHub Primer default light and dark themes, so the cards sit on the profile page
 # without looking like third-party widgets.
 LIGHT = Palette(
-    "light", "#ffffff", "#d1d9e0", "#1f2328", "#59636e", "#0969da", "#eff2f5"
+    "light",
+    bg="#ffffff",
+    border="#d1d9e0",
+    fg="#1f2328",
+    muted="#59636e",
+    accent="#0969da",
+    track="#eff2f5",
+    green="#1a7f37",
+    amber="#bf8700",
 )
-DARK = Palette("dark", "#0d1117", "#3d444d", "#f0f6fc", "#9198a1", "#4493f8", "#262c36")
+DARK = Palette(
+    "dark",
+    bg="#0d1117",
+    border="#3d444d",
+    fg="#f0f6fc",
+    muted="#9198a1",
+    accent="#4493f8",
+    track="#262c36",
+    green="#3fb950",
+    amber="#d29922",
+)
 PALETTES = (LIGHT, DARK)
+_COLOURS = [field.name for field in fields(Palette) if field.name != "name"]
+# Phone cards are one file that follows the viewer's colour scheme by itself. A separate dark
+# phone <source> would break: when a viewer forces a GitHub theme, GitHub's themed-picture
+# element makes every source that mentions prefers-color-scheme match at any width.
+AUTO = Palette("auto", **{name: f"var(--{name})" for name in _COLOURS})
+
+
+def _auto_css() -> str:
+    light, dark = (
+        ";".join(f"--{name}:{getattr(palette, name)}" for name in _COLOURS)
+        for palette in PALETTES
+    )
+    return (
+        f"<style>:root{{{light}}}"
+        f"@media (prefers-color-scheme:dark){{:root{{{dark}}}}}</style>"
+    )
+
 
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 WIDTH = 495
@@ -159,15 +196,15 @@ def row(content: str, index: int) -> str:
     return f'<g class="row" style="animation-delay:{0.15 + index * 0.08:.2f}s">{content}</g>'
 
 
-# Rows fade in and bars grow from the left. Viewers who ask for reduced motion get the
-# finished card immediately.
+# Rows fade in and bars grow from the left. The resting state is the finished card, so a
+# renderer that skips the animation still shows everything.
 ANIMATION_CSS = (
     "<style>"
-    ".row{opacity:0;animation:fade .45s ease-out forwards}"
-    ".grow{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);"
-    "animation:grow .9s cubic-bezier(.2,.7,.2,1) forwards}"
-    "@keyframes fade{to{opacity:1}}@keyframes grow{to{transform:scaleX(1)}}"
-    "@media (prefers-reduced-motion:reduce){.row,.grow{animation:none;opacity:1;transform:none}}"
+    ".row{animation:fade .45s ease-out backwards}"
+    ".grow{transform-box:fill-box;transform-origin:left center;"
+    "animation:grow .9s cubic-bezier(.2,.7,.2,1) backwards}"
+    "@keyframes fade{from{opacity:0}}@keyframes grow{from{transform:scaleX(0)}}"
+    "@media (prefers-reduced-motion:reduce){.row,.grow{animation:none}}"
     "</style>"
 )
 
@@ -188,9 +225,21 @@ def card(height: float, label: str, body: str, palette: Palette, defs: str = "")
     )
 
 
-def write_cards(stem: str, render: Callable[[Palette], str], out_dir: Path) -> None:
+def _write(path: Path, svg: str) -> None:
+    path.write_text(svg, encoding="utf-8", newline="\n")
+    print(f"wrote {path} ({path.stat().st_size:,} bytes)")
+
+
+def write_cards(
+    stem: str,
+    render: Callable[[Palette], str],
+    out_dir: Path,
+    narrow: Callable[[Palette], str] | None = None,
+) -> None:
+    """Write the light and dark card, plus the self-theming phone version if there is one."""
     out_dir.mkdir(parents=True, exist_ok=True)
     for palette in PALETTES:
-        path = out_dir / f"{stem}-{palette.name}.svg"
-        path.write_text(render(palette), encoding="utf-8", newline="\n")
-        print(f"wrote {path} ({path.stat().st_size:,} bytes)")
+        _write(out_dir / f"{stem}-{palette.name}.svg", render(palette))
+    if narrow:
+        svg = narrow(AUTO).replace("<title>", f"{_auto_css()}<title>", 1)
+        _write(out_dir / f"{stem}-narrow.svg", svg)

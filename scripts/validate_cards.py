@@ -38,6 +38,8 @@ STEMS = (
     "wakatime",
     "steam",
 )
+# Cards that also come as one phone-sized file for both colour schemes.
+NARROW_STEMS = {"terminal"}
 # Cards whose API keys only exist as GitHub secrets. A local publish may skip them with
 # --allow-missing; CI never passes that flag, so they stay required there.
 SECRET_STEMS = {"wakatime", "steam"}
@@ -55,7 +57,7 @@ def card_names() -> list[tuple[str, str]]:
     return [
         (stem, f"{stem}-{variant}.svg")
         for stem in STEMS
-        for variant in ("light", "dark")
+        for variant in ("light", "dark", *(["narrow"] if stem in NARROW_STEMS else []))
     ]
 
 
