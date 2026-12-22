@@ -2,7 +2,8 @@ name: Profile cards
 
 # Renders every card shown in README.md and publishes them as a single orphan commit on the
 # `output` branch, so master never collects generated files. The publish job validates every
-# SVG first: a card that renders an error message fails the run instead of going live.
+# SVG first: a card that is broken or shows an error keeps its last good version, the rest go
+# live, and the run then ends red so the problem is still visible.
 
 on:
   schedule:
@@ -88,12 +89,13 @@ jobs:
           persist-credentials: false
       - name: Match the stats card to the languages card height
         run: python3 src/scripts/pad_svg.py 265 out/stats-light.svg out/stats-dark.svg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cards-github-stats
           path: out/*.svg
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   contribution-graphs:
     runs-on: ubuntu-latest
@@ -136,12 +138,13 @@ jobs:
           cp profile-summary-card-output/github_dark/1-repos-per-language.svg out/repos-per-language-dark.svg
           cp profile-summary-card-output/github/2-most-commit-language.svg out/commit-language-light.svg
           cp profile-summary-card-output/github_dark/2-most-commit-language.svg out/commit-language-dark.svg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cards-contribution-graphs
           path: out/*.svg
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   custom-cards:
     runs-on: ubuntu-latest
@@ -159,8 +162,9 @@ jobs:
           WAKATIME_USER: ${{ github.repository_owner }}
         run: python3 scripts/cards/wakatime_card.py out
       - name: Steam
-        # Optional until the Steam profile and game details are public.
-        continue-on-error: true
+        # Needs a valid STEAM_TOKEN and a public Steam profile. Set the repository variable
+        # STEAM_CARD to true once both are in place.
+        if: vars.STEAM_CARD == 'true'
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_TOKEN }}
           STEAM_ID: ${{ vars.STEAM_ID }}
@@ -181,12 +185,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/cards/terminal_card.py out
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cards-custom
           path: out/*.svg
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   extras:
     # The hosted trophy and activity-graph services answer HTTP 402, so both run here from
@@ -244,23 +249,28 @@ jobs:
         run: |
           set -euo pipefail
           icons="py,bash,powershell,docker,githubactions,git,linux,arch,windows,androidstudio,vscode,md"
-          curl -sf --retry 3 "https://skillicons.dev/icons?i=${icons}&perline=12&theme=light" -o out/skills-light.svg
-          curl -sf --retry 3 "https://skillicons.dev/icons?i=${icons}&perline=12&theme=dark" -o out/skills-dark.svg
+          curl -fsSL --retry 3 "https://skillicons.dev/icons?i=${icons}&perline=12&theme=light" -o out/skills-light.svg
+          curl -fsSL --retry 3 "https://skillicons.dev/icons?i=${icons}&perline=12&theme=dark" -o out/skills-dark.svg
       - name: Star history
+        # The API answers 301 for repository names in mixed case. Without -L curl saves the
+        # empty redirect body and still exits 0.
         run: |
           set -euo pipefail
           url="https://api.star-history.com/svg?repos=${GITHUB_REPOSITORY_OWNER}/TL-GD,${GITHUB_REPOSITORY_OWNER}/Tor-Toolkit,${GITHUB_REPOSITORY_OWNER}/GdriveTools,${GITHUB_REPOSITORY_OWNER}/MLTB-ALPINE-DOCKER&type=Date"
-          curl -sf --retry 4 --retry-delay 15 --retry-all-errors "$url" -o out/star-history-light.svg
-          curl -sf --retry 4 --retry-delay 15 --retry-all-errors "$url&theme=dark" -o out/star-history-dark.svg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          curl -fsSL --retry 4 --retry-delay 15 --retry-all-errors "$url" -o out/star-history-light.svg
+          curl -fsSL --retry 4 --retry-delay 15 --retry-all-errors "$url&theme=dark" -o out/star-history-dark.svg
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cards-extras
           path: out/*.svg
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   publish:
     needs: [github-stats, contribution-graphs, custom-cards, extras]
+    # Run even when a render job failed: its cards fall back to their live copies.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -276,19 +286,18 @@ jobs:
           pattern: cards-*
           path: dist
           merge-multiple: true
-      - name: Validate cards
-        run: python3 scripts/validate_cards.py dist
+      - name: Fetch the live cards
+        run: |
+          git clone -q --depth 1 --branch output "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" previous || mkdir -p previous
+      - name: Choose the cards to publish
+        id: collect
+        run: python3 scripts/collect_cards.py dist previous publish
       - name: Publish to the output branch
         if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Publish only the expected card names, never whatever else a job uploaded.
-          mkdir publish
-          python3 scripts/validate_cards.py --list | while read -r name; do
-            if [ -f "dist/$name" ]; then cp "dist/$name" "publish/$name"; fi
-          done
           cd publish
           git init -q -b output
           git config user.name "github-actions[bot]"
@@ -300,7 +309,14 @@ jobs:
       - name: Keep the schedule alive
         # GitHub disables scheduled workflows in public repositories after 60 days without
         # repository activity. Re-enabling through the API resets that timer without a commit.
-        if: github.event_name == 'schedule'
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/profile.yml/enable"
+      - name: Fail if any card is stale
+        if: ${{ !cancelled() && steps.collect.outputs.stale != '' }}
+        env:
+          STALE: ${{ steps.collect.outputs.stale }}
+        run: |
+          echo "Not refreshed in this run: $STALE"
+          exit 1
