@@ -95,8 +95,8 @@ def rack(x: float, y: float, p: Palette) -> str:
             f'<circle cx="{RACK_W - 8.5}" cy="{cy:.1f}" r="1.8" fill="{p.border}"/>'
         )
 
-    # Router: the Flint 2 has six Ethernet ports, each with its own link light.
-    parts += [unit(12, 42), _label(left + 9, 27, "FLINT 2", p)]
+    # Router: six Ethernet ports, each with its own link light.
+    parts += [unit(12, 42), _label(left + 9, 27, "ROUTER", p)]
     parts.append(
         _led(left + 13, 41, p.green, 3.2, 0.4) + _led(left + 22, 41, p.accent, 1.1, 0.2)
     )
@@ -117,7 +117,7 @@ def rack(x: float, y: float, p: Palette) -> str:
         )
 
     # Server.
-    parts += [unit(60, 66), _label(left + 9, 76, "NUC 16 PRO", p)]
+    parts += [unit(60, 66), _label(left + 9, 76, "SERVER", p)]
     parts.append(
         f'<circle cx="{left + 15}" cy="110" r="5" fill="none" stroke="{p.green}" stroke-width="1.5"/>'
     )
@@ -246,8 +246,8 @@ def network(x: float, y: float, p: Palette, scale: float = 1) -> str:
     for cx, label in (
         (32, "Internet"),
         (145, "Pangolin"),
-        (260, "Flint 2"),
-        (380, "NUC 16 Pro"),
+        (260, "Router"),
+        (380, "Server"),
     ):
         parts.append(
             f'<text x="{cx}" y="{floor + 22}" font-size="12" fill="{p.muted}" text-anchor="middle">{label}</text>'

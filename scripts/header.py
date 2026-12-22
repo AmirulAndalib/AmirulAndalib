@@ -38,7 +38,7 @@ def _type_line(text: str, y: float, size: int, start: float, p: Palette) -> str:
 
 
 def _svg(width: int, height: int, body: str, tagline: tuple[str, ...]) -> str:
-    label = f"{NAME}. {' '.join(tagline)}. {DETAIL}. Home lab: internet, Pangolin gateway, Flint 2 router, NUC 16 Pro server."
+    label = f"{NAME}. {' '.join(tagline)}. {DETAIL}. Home lab: internet, Pangolin gateway, router, server."
     css = (
         "<style>.rise{animation:rise .6s ease-out backwards}"
         ".cover{transform-box:fill-box;transform-origin:right center;transform:scaleX(0)}"

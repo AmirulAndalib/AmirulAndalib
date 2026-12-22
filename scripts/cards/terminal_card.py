@@ -1,7 +1,7 @@
 """Render a fastfetch-style terminal card of the home lab from live GitHub data.
 
-The kernel and router lines come from the releases of the repositories that build them, so
-the card follows what the lab runs. The rest of the lab lines are facts from the kernel
+The kernel line comes from the releases of the repository that builds it, so the card
+follows what the lab runs. The rest of the lab lines are facts from the kernel
 repository's README and the portfolio site. Writes terminal-light.svg, terminal-dark.svg and
 terminal-narrow.svg. Reads GITHUB_TOKEN and GITHUB_REPOSITORY_OWNER.
 """
@@ -22,7 +22,6 @@ W = 1012
 NARROW_W = 400
 ROW = 18
 KERNEL_REPO = "asus-nuc16pro-cachyos-server-edge-kernel"
-ROUTER_REPO = "gl-inet-mt6000-auto-snapshot"
 
 QUERY = """
 query($login: String!, $merged: String!) {
@@ -48,27 +47,22 @@ def fetch_rows(login: str, token: str, now: datetime) -> list[Row]:
     data = graphql(QUERY, {"login": login, "merged": merged}, token)
     repos = source_repos(login, token)
     kernel = newest_release(login, KERNEL_REPO, r"^Linux ([\d.]+)", token)
-    router = newest_release(login, ROUTER_REPO, r"Snapshot ([\d.]+)", token)
-    if not kernel or not router:
-        raise CardError("no kernel or router release found")
+    if not kernel:
+        raise CardError("no kernel release found")
     stars = sum(repo["stargazerCount"] for repo in repos)
     forks = sum(repo["forkCount"] for repo in repos)
     age = account_age(data["user"]["createdAt"], now)
     upstream = f"{data['merged']['issueCount']} pull requests merged"
     return [
         ("OS", "Ubuntu 26.04 LTS x86_64", ""),
-        ("Host", "ASUS NUC 16 Pro, Intel Core Ultra 7 356H", "ASUS NUC 16 Pro"),
+        ("Host", "Home server, 16 cores, 32 GB DDR5", "16 cores, 32 GB DDR5"),
         (
             "Kernel",
             f"Linux {kernel[1]} CachyOS ServerMax, built by my own pipeline",
             f"Linux {kernel[1]} CachyOS ServerMax",
         ),
         ("Scheduler", "scx_bpfland (sched_ext)", ""),
-        (
-            "Router",
-            f"GL.iNet Flint 2 on SNAPSHOT {router[1]}, updates itself",
-            f"Flint 2, SNAPSHOT {router[1]}",
-        ),
+        ("Router", "OpenWrt-based firmware", ""),
         ("Containers", "90+ across 60 Docker Compose stacks", "90+ in 60 stacks"),
         ("Edge", "Pangolin, Gerbil, Traefik, CrowdSec", "Pangolin, Traefik, CrowdSec"),
         ("DNS", "AdGuard Home in front of Unbound", "AdGuard Home, Unbound"),

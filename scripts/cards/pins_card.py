@@ -25,7 +25,7 @@ PINNED = (
 )
 # Shown when a repository has no description on GitHub.
 NO_DESCRIPTION = {
-    "asus-nuc16pro-cachyos-server-edge-kernel": "CachyOS server kernel and sched_ext builds for my NUC 16 Pro",
+    "asus-nuc16pro-cachyos-server-edge-kernel": "CachyOS server kernel and sched_ext builds for my home server",
     "nvpi-r-auto": "WinGet and Scoop packages for NVIDIA Profile Inspector",
 }
 QUERY = """
